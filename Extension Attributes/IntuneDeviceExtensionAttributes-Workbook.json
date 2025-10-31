@@ -1,0 +1,319 @@
+{
+  "version": "Notebook/1.0",
+  "items": [
+    {
+      "type": 1,
+      "content": {
+        "json": "# Intune Device Extension Attributes\n\nThis workbook displays Windows devices from Intune with their extension attributes. You can search for specific devices and view their extension attributes.\n\n**Note:** This workbook is read-only. To modify extension attributes, use the PowerShell GUI tool `Manage-IntuneDeviceExtensionAttributes.ps1`"
+      },
+      "name": "text - title"
+    },
+    {
+      "type": 9,
+      "content": {
+        "version": "KqlParameterItem/1.0",
+        "parameters": [
+          {
+            "id": "b8c6b5e4-4e3a-4c9d-8f1a-2d3c4b5a6e7f",
+            "version": "KqlParameterItem/1.0",
+            "name": "DeviceNameFilter",
+            "label": "Device Name (contains)",
+            "type": 1,
+            "description": "Filter devices by name (partial match)",
+            "timeContext": {
+              "durationMs": 86400000
+            },
+            "value": ""
+          },
+          {
+            "id": "c7d8e9f0-5f4e-4d8e-9a2b-3c4d5e6f7a8b",
+            "version": "KqlParameterItem/1.0",
+            "name": "HasExtensionAttributes",
+            "label": "Filter by Extension Attributes",
+            "type": 2,
+            "description": "Show only devices with or without extension attributes",
+            "typeSettings": {
+              "additionalResourceOptions": [],
+              "showDefault": false
+            },
+            "jsonData": "[{\"value\":\"all\",\"label\":\"All Devices\"},{\"value\":\"with\",\"label\":\"With Extension Attributes\"},{\"value\":\"without\",\"label\":\"Without Extension Attributes\"}]",
+            "timeContext": {
+              "durationMs": 86400000
+            },
+            "value": "all"
+          },
+          {
+            "id": "d8e9f0a1-6f5e-4e9f-0b3c-4d5e6f7a8b9c",
+            "version": "KqlParameterItem/1.0",
+            "name": "TimeRange",
+            "label": "Time Range",
+            "type": 4,
+            "isRequired": true,
+            "typeSettings": {
+              "selectableValues": [
+                {
+                  "durationMs": 3600000
+                },
+                {
+                  "durationMs": 86400000
+                },
+                {
+                  "durationMs": 604800000
+                },
+                {
+                  "durationMs": 2592000000
+                }
+              ],
+              "allowCustom": true
+            },
+            "timeContext": {
+              "durationMs": 86400000
+            },
+            "value": {
+              "durationMs": 86400000
+            }
+          }
+        ],
+        "style": "pills",
+        "queryType": 0,
+        "resourceType": "microsoft.operationalinsights/workspaces"
+      },
+      "name": "parameters - filters"
+    },
+    {
+      "type": 1,
+      "content": {
+        "json": "## Device Search and Overview\n\nSearch for devices and view basic information. Click on a device to see detailed extension attributes below."
+      },
+      "name": "text - device search"
+    },
+    {
+      "type": 3,
+      "content": {
+        "version": "KqlItem/1.0",
+        "query": "IntuneDevices\n| where DeviceType == \"Windows\"\n| where isnotempty(DeviceName)\n| where DeviceName contains \"{DeviceNameFilter}\" or \"{DeviceNameFilter}\" == \"\"\n| extend HasExtAttr = case(\n    isnotempty(ExtensionAttribute1) or isnotempty(ExtensionAttribute2) or \n    isnotempty(ExtensionAttribute3) or isnotempty(ExtensionAttribute4) or \n    isnotempty(ExtensionAttribute5) or isnotempty(ExtensionAttribute6) or \n    isnotempty(ExtensionAttribute7) or isnotempty(ExtensionAttribute8) or \n    isnotempty(ExtensionAttribute9) or isnotempty(ExtensionAttribute10) or \n    isnotempty(ExtensionAttribute11) or isnotempty(ExtensionAttribute12) or \n    isnotempty(ExtensionAttribute13) or isnotempty(ExtensionAttribute14) or \n    isnotempty(ExtensionAttribute15), \"Yes\", \"No\")\n| where \"{HasExtensionAttributes}\" == \"all\" or \n        (\"{HasExtensionAttributes}\" == \"with\" and HasExtAttr == \"Yes\") or \n        (\"{HasExtensionAttributes}\" == \"without\" and HasExtAttr == \"No\")\n| extend ExtAttrCount = \n    iff(isnotempty(ExtensionAttribute1), 1, 0) +\n    iff(isnotempty(ExtensionAttribute2), 1, 0) +\n    iff(isnotempty(ExtensionAttribute3), 1, 0) +\n    iff(isnotempty(ExtensionAttribute4), 1, 0) +\n    iff(isnotempty(ExtensionAttribute5), 1, 0) +\n    iff(isnotempty(ExtensionAttribute6), 1, 0) +\n    iff(isnotempty(ExtensionAttribute7), 1, 0) +\n    iff(isnotempty(ExtensionAttribute8), 1, 0) +\n    iff(isnotempty(ExtensionAttribute9), 1, 0) +\n    iff(isnotempty(ExtensionAttribute10), 1, 0) +\n    iff(isnotempty(ExtensionAttribute11), 1, 0) +\n    iff(isnotempty(ExtensionAttribute12), 1, 0) +\n    iff(isnotempty(ExtensionAttribute13), 1, 0) +\n    iff(isnotempty(ExtensionAttribute14), 1, 0) +\n    iff(isnotempty(ExtensionAttribute15), 1, 0)\n| project DeviceName, Manufacturer, Model, SerialNumber, OSVersion, HasExtAttr, ExtAttrCount, DeviceId, LastContact = TimeGenerated\n| order by DeviceName asc",
+        "size": 0,
+        "title": "Intune Windows Devices",
+        "timeContext": {
+          "durationMs": 0
+        },
+        "timeContextFromParameter": "TimeRange",
+        "exportFieldName": "DeviceId",
+        "exportParameterName": "SelectedDeviceId",
+        "exportDefaultValue": "none",
+        "queryType": 0,
+        "resourceType": "microsoft.operationalinsights/workspaces",
+        "visualization": "table",
+        "gridSettings": {
+          "formatters": [
+            {
+              "columnMatch": "HasExtAttr",
+              "formatter": 18,
+              "formatOptions": {
+                "thresholdsOptions": "icons",
+                "thresholdsGrid": [
+                  {
+                    "operator": "==",
+                    "thresholdValue": "Yes",
+                    "representation": "success",
+                    "text": "Yes"
+                  },
+                  {
+                    "operator": "==",
+                    "thresholdValue": "No",
+                    "representation": "disabled",
+                    "text": "No"
+                  },
+                  {
+                    "operator": "Default",
+                    "thresholdValue": null,
+                    "representation": "unknown",
+                    "text": "Unknown"
+                  }
+                ]
+              }
+            },
+            {
+              "columnMatch": "ExtAttrCount",
+              "formatter": 8,
+              "formatOptions": {
+                "palette": "blue"
+              }
+            },
+            {
+              "columnMatch": "DeviceId",
+              "formatter": 5
+            }
+          ],
+          "filter": true,
+          "sortBy": [
+            {
+              "itemKey": "DeviceName",
+              "sortOrder": 1
+            }
+          ]
+        },
+        "sortBy": [
+          {
+            "itemKey": "DeviceName",
+            "sortOrder": 1
+          }
+        ]
+      },
+      "customWidth": "100",
+      "name": "query - devices overview"
+    },
+    {
+      "type": 1,
+      "content": {
+        "json": "## Extension Attributes Detail\n\nView detailed extension attributes for the selected device above. To modify these attributes, use the PowerShell GUI tool."
+      },
+      "conditionalVisibility": {
+        "parameterName": "SelectedDeviceId",
+        "comparison": "isNotEqualTo",
+        "value": "none"
+      },
+      "name": "text - extension attributes detail"
+    },
+    {
+      "type": 3,
+      "content": {
+        "version": "KqlItem/1.0",
+        "query": "IntuneDevices\n| where DeviceId == \"{SelectedDeviceId}\"\n| project ExtensionAttribute1, ExtensionAttribute2, ExtensionAttribute3, ExtensionAttribute4, ExtensionAttribute5, ExtensionAttribute6, ExtensionAttribute7, ExtensionAttribute8, ExtensionAttribute9, ExtensionAttribute10, ExtensionAttribute11, ExtensionAttribute12, ExtensionAttribute13, ExtensionAttribute14, ExtensionAttribute15\n| extend Attributes = pack_array(\n    pack(\"Attribute\", \"extensionAttribute1\", \"Value\", ExtensionAttribute1),\n    pack(\"Attribute\", \"extensionAttribute2\", \"Value\", ExtensionAttribute2),\n    pack(\"Attribute\", \"extensionAttribute3\", \"Value\", ExtensionAttribute3),\n    pack(\"Attribute\", \"extensionAttribute4\", \"Value\", ExtensionAttribute4),\n    pack(\"Attribute\", \"extensionAttribute5\", \"Value\", ExtensionAttribute5),\n    pack(\"Attribute\", \"extensionAttribute6\", \"Value\", ExtensionAttribute6),\n    pack(\"Attribute\", \"extensionAttribute7\", \"Value\", ExtensionAttribute7),\n    pack(\"Attribute\", \"extensionAttribute8\", \"Value\", ExtensionAttribute8),\n    pack(\"Attribute\", \"extensionAttribute9\", \"Value\", ExtensionAttribute9),\n    pack(\"Attribute\", \"extensionAttribute10\", \"Value\", ExtensionAttribute10),\n    pack(\"Attribute\", \"extensionAttribute11\", \"Value\", ExtensionAttribute11),\n    pack(\"Attribute\", \"extensionAttribute12\", \"Value\", ExtensionAttribute12),\n    pack(\"Attribute\", \"extensionAttribute13\", \"Value\", ExtensionAttribute13),\n    pack(\"Attribute\", \"extensionAttribute14\", \"Value\", ExtensionAttribute14),\n    pack(\"Attribute\", \"extensionAttribute15\", \"Value\", ExtensionAttribute15)\n)\n| mvexpand Attributes\n| extend Attribute = tostring(Attributes.Attribute), Value = tostring(Attributes.Value)\n| extend IsSet = case(isnotempty(Value), \"Yes\", \"No\")\n| project Attribute, Value, IsSet\n| order by Attribute asc",
+        "size": 0,
+        "title": "Extension Attributes for Selected Device",
+        "timeContext": {
+          "durationMs": 0
+        },
+        "timeContextFromParameter": "TimeRange",
+        "queryType": 0,
+        "resourceType": "microsoft.operationalinsights/workspaces",
+        "visualization": "table",
+        "gridSettings": {
+          "formatters": [
+            {
+              "columnMatch": "Value",
+              "formatter": 1,
+              "formatOptions": {
+                "customColumnWidthSetting": "50%"
+              }
+            },
+            {
+              "columnMatch": "IsSet",
+              "formatter": 18,
+              "formatOptions": {
+                "thresholdsOptions": "icons",
+                "thresholdsGrid": [
+                  {
+                    "operator": "==",
+                    "thresholdValue": "Yes",
+                    "representation": "success",
+                    "text": "Set"
+                  },
+                  {
+                    "operator": "==",
+                    "thresholdValue": "No",
+                    "representation": "Blank",
+                    "text": "Not Set"
+                  },
+                  {
+                    "operator": "Default",
+                    "thresholdValue": null,
+                    "representation": "unknown",
+                    "text": "Unknown"
+                  }
+                ]
+              }
+            }
+          ],
+          "filter": true
+        }
+      },
+      "conditionalVisibility": {
+        "parameterName": "SelectedDeviceId",
+        "comparison": "isNotEqualTo",
+        "value": "none"
+      },
+      "name": "query - extension attributes detail"
+    },
+    {
+      "type": 1,
+      "content": {
+        "json": "## Statistics\n\nOverview of extension attribute usage across all Windows devices."
+      },
+      "name": "text - statistics"
+    },
+    {
+      "type": 3,
+      "content": {
+        "version": "KqlItem/1.0",
+        "query": "IntuneDevices\n| where DeviceType == \"Windows\"\n| where isnotempty(DeviceName)\n| where DeviceName contains \"{DeviceNameFilter}\" or \"{DeviceNameFilter}\" == \"\"\n| summarize \n    TotalDevices = count(),\n    DevicesWithExtAttr = countif(isnotempty(ExtensionAttribute1) or isnotempty(ExtensionAttribute2) or \n        isnotempty(ExtensionAttribute3) or isnotempty(ExtensionAttribute4) or \n        isnotempty(ExtensionAttribute5) or isnotempty(ExtensionAttribute6) or \n        isnotempty(ExtensionAttribute7) or isnotempty(ExtensionAttribute8) or \n        isnotempty(ExtensionAttribute9) or isnotempty(ExtensionAttribute10) or \n        isnotempty(ExtensionAttribute11) or isnotempty(ExtensionAttribute12) or \n        isnotempty(ExtensionAttribute13) or isnotempty(ExtensionAttribute14) or \n        isnotempty(ExtensionAttribute15)),\n    DevicesWithoutExtAttr = countif(isempty(ExtensionAttribute1) and isempty(ExtensionAttribute2) and \n        isempty(ExtensionAttribute3) and isempty(ExtensionAttribute4) and \n        isempty(ExtensionAttribute5) and isempty(ExtensionAttribute6) and \n        isempty(ExtensionAttribute7) and isempty(ExtensionAttribute8) and \n        isempty(ExtensionAttribute9) and isempty(ExtensionAttribute10) and \n        isempty(ExtensionAttribute11) and isempty(ExtensionAttribute12) and \n        isempty(ExtensionAttribute13) and isempty(ExtensionAttribute14) and \n        isempty(ExtensionAttribute15)),\n    Attr1Count = countif(isnotempty(ExtensionAttribute1)),\n    Attr2Count = countif(isnotempty(ExtensionAttribute2)),\n    Attr3Count = countif(isnotempty(ExtensionAttribute3)),\n    Attr4Count = countif(isnotempty(ExtensionAttribute4)),\n    Attr5Count = countif(isnotempty(ExtensionAttribute5)),\n    Attr6Count = countif(isnotempty(ExtensionAttribute6)),\n    Attr7Count = countif(isnotempty(ExtensionAttribute7)),\n    Attr8Count = countif(isnotempty(ExtensionAttribute8)),\n    Attr9Count = countif(isnotempty(ExtensionAttribute9)),\n    Attr10Count = countif(isnotempty(ExtensionAttribute10)),\n    Attr11Count = countif(isnotempty(ExtensionAttribute11)),\n    Attr12Count = countif(isnotempty(ExtensionAttribute12)),\n    Attr13Count = countif(isnotempty(ExtensionAttribute13)),\n    Attr14Count = countif(isnotempty(ExtensionAttribute14)),\n    Attr15Count = countif(isnotempty(ExtensionAttribute15))\n| extend PercentWithExtAttr = round(todouble(DevicesWithExtAttr) / todouble(TotalDevices) * 100, 2)",
+        "size": 4,
+        "title": "Device Extension Attribute Summary",
+        "timeContext": {
+          "durationMs": 0
+        },
+        "timeContextFromParameter": "TimeRange",
+        "queryType": 0,
+        "resourceType": "microsoft.operationalinsights/workspaces",
+        "visualization": "tiles",
+        "tileSettings": {
+          "titleContent": {
+            "columnMatch": "TotalDevices",
+            "formatter": 1
+          },
+          "leftContent": {
+            "columnMatch": "TotalDevices",
+            "formatter": 12,
+            "formatOptions": {
+              "palette": "auto"
+            },
+            "numberFormat": {
+              "unit": 17,
+              "options": {
+                "style": "decimal",
+                "useGrouping": false,
+                "maximumFractionDigits": 2,
+                "maximumSignificantDigits": 3
+              }
+            }
+          },
+          "secondaryContent": {
+            "columnMatch": "DevicesWithExtAttr"
+          },
+          "showBorder": false
+        }
+      },
+      "customWidth": "50",
+      "name": "query - statistics summary"
+    },
+    {
+      "type": 3,
+      "content": {
+        "version": "KqlItem/1.0",
+        "query": "IntuneDevices\n| where DeviceType == \"Windows\"\n| where isnotempty(DeviceName)\n| where DeviceName contains \"{DeviceNameFilter}\" or \"{DeviceNameFilter}\" == \"\"\n| summarize \n    Attr1Count = countif(isnotempty(ExtensionAttribute1)),\n    Attr2Count = countif(isnotempty(ExtensionAttribute2)),\n    Attr3Count = countif(isnotempty(ExtensionAttribute3)),\n    Attr4Count = countif(isnotempty(ExtensionAttribute4)),\n    Attr5Count = countif(isnotempty(ExtensionAttribute5)),\n    Attr6Count = countif(isnotempty(ExtensionAttribute6)),\n    Attr7Count = countif(isnotempty(ExtensionAttribute7)),\n    Attr8Count = countif(isnotempty(ExtensionAttribute8)),\n    Attr9Count = countif(isnotempty(ExtensionAttribute9)),\n    Attr10Count = countif(isnotempty(ExtensionAttribute10)),\n    Attr11Count = countif(isnotempty(ExtensionAttribute11)),\n    Attr12Count = countif(isnotempty(ExtensionAttribute12)),\n    Attr13Count = countif(isnotempty(ExtensionAttribute13)),\n    Attr14Count = countif(isnotempty(ExtensionAttribute14)),\n    Attr15Count = countif(isnotempty(ExtensionAttribute15))\n| extend Attributes = pack_array(\n    pack(\"Attribute\", \"extensionAttribute1\", \"Count\", Attr1Count),\n    pack(\"Attribute\", \"extensionAttribute2\", \"Count\", Attr2Count),\n    pack(\"Attribute\", \"extensionAttribute3\", \"Count\", Attr3Count),\n    pack(\"Attribute\", \"extensionAttribute4\", \"Count\", Attr4Count),\n    pack(\"Attribute\", \"extensionAttribute5\", \"Count\", Attr5Count),\n    pack(\"Attribute\", \"extensionAttribute6\", \"Count\", Attr6Count),\n    pack(\"Attribute\", \"extensionAttribute7\", \"Count\", Attr7Count),\n    pack(\"Attribute\", \"extensionAttribute8\", \"Count\", Attr8Count),\n    pack(\"Attribute\", \"extensionAttribute9\", \"Count\", Attr9Count),\n    pack(\"Attribute\", \"extensionAttribute10\", \"Count\", Attr10Count),\n    pack(\"Attribute\", \"extensionAttribute11\", \"Count\", Attr11Count),\n    pack(\"Attribute\", \"extensionAttribute12\", \"Count\", Attr12Count),\n    pack(\"Attribute\", \"extensionAttribute13\", \"Count\", Attr13Count),\n    pack(\"Attribute\", \"extensionAttribute14\", \"Count\", Attr14Count),\n    pack(\"Attribute\", \"extensionAttribute15\", \"Count\", Attr15Count)\n)\n| mvexpand Attributes\n| extend Attribute = tostring(Attributes.Attribute), Count = toint(Attributes.Count)\n| project Attribute, Count\n| order by Attribute asc",
+        "size": 0,
+        "title": "Extension Attribute Usage Count",
+        "timeContext": {
+          "durationMs": 0
+        },
+        "timeContextFromParameter": "TimeRange",
+        "queryType": 0,
+        "resourceType": "microsoft.operationalinsights/workspaces",
+        "visualization": "barchart",
+        "chartSettings": {
+          "seriesLabelSettings": [
+            {
+              "seriesName": "Count",
+              "color": "blue"
+            }
+          ]
+        }
+      },
+      "customWidth": "50",
+      "name": "query - attribute usage chart"
+    }
+  ],
+  "styleSettings": {},
+  "$schema": "https://github.com/Microsoft/Application-Insights-Workbooks/blob/master/schema/workbook.json"
+}
